@@ -52,6 +52,7 @@ public class AgregarProductoDefinition {
     @When("el usuario busca el producto {string}")
     public void usuarioBuscaUnProducto(String producto) {
         System.out.println("Usuario busca el producto");
+        //UTILIZAR EL TARGET "LaCuracaoPage.CBOX_PRODUCTO
     }
 
     @And("presiona el ícono de buscar")
