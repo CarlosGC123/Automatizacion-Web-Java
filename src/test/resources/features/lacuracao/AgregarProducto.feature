@@ -10,8 +10,9 @@ Feature: Búsqueda de productos en la web de La Curacao
     And incrementa la cantidad del producto hasta "<Cantidad>"
     And presiona el botón Agregar al carrito
     Then se muestra el mensaje de Tu producto ha sido añadido al carrito
+
     Examples:
       | Producto         | Cantidad |
-      | laptop lenovo    | 1
-      | lavadora samsung | 2
-      | microondas       | 3
+      | laptop lenovo    | 1        |
+      | lavadora samsung | 2        |
+      | microondas       | 3        |

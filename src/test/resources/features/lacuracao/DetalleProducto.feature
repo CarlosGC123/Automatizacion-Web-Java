@@ -7,7 +7,7 @@ Feature: Visualización de detalle de productos
   Scenario Outline: Usuario visualiza el detalle de un producto
 
     When el usuario busca el producto "<Producto>"
-    And presiona el ícono de buscar
+    And presiona el boton de buscar
     And selecciona la imagen del primer producto
     Then se muestra el detalle del producto
     And se muestra la marcar del producto

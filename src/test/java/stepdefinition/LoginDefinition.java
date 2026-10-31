@@ -13,6 +13,7 @@ import net.thucydides.core.annotations.Managed;
 import net.thucydides.core.annotations.Steps;
 import net.thucydides.core.util.EnvironmentVariables;
 import org.openqa.selenium.WebDriver;
+import page.LaCuracaoPage;
 import page.YoutubePage;
 import questions.ElementoEsVisible;
 import task.EscribeTexto;
@@ -36,7 +37,20 @@ public class LoginDefinition {
     }
 
     private static EnvironmentVariables environmentVariables;
-
+    @Given("el usuario ingresa a la página de La Curacao")
+    public void UsuarioIngresaAlaPaginaLaCuracao() {
+        String entorno=EnvironmentSpecificConfiguration.from(environmentVariables).getProperty("baseurl");
+        FormatoConsola.banner("ENTORNO DE PRUEBA : " + entorno);
+        theActorCalled(actor.getName()).wasAbleTo(
+                CargarPaginaPrincipal.EnLaUrl(
+                        navegador,
+                        entorno,
+                        LaCuracaoPage.CAMPO_BUSQUEDA,
+                        2,
+                        1
+                )
+        );
+    }
     @Given("usuario ingresa a la pagina de Youtube")
     public void UsuarioIngresaPaginaYoutube() {
         String entorno=EnvironmentSpecificConfiguration.from(environmentVariables).getProperty("baseurl");

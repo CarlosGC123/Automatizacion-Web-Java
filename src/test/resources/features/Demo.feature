@@ -14,12 +14,4 @@ Feature: Demo
       | Video |
       | ISTQB |
 
-  @DEMO_2
-  Scenario Outline: Usuario cierra sesion de su cuenta de Youtube
-    When usuario inicia sesion
-    And usuario cierra sesion
-    Then verifico que se haya cerrado sesion exitosamente
-
-    Examples:
-
 
