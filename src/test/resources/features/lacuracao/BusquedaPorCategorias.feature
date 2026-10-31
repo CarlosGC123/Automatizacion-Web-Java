@@ -7,7 +7,7 @@ Feature: Búsqueda de productos por categorías en La Curacao
     And presiona la opcion Categorias
     Then se muestra el menu de Categorias
     And presiona la opcion "<Categoria>"
-    Then se muestra el listado de productos de la categoría seleccionada
+    Then se muestra el título del listado de productos de la categoría "<Categoria>"
 
     Examples:
       | Categoria      |
@@ -19,13 +19,12 @@ Feature: Búsqueda de productos por categorías en La Curacao
 
   @SUBCATEGORIASLACURACAO
   Scenario Outline: Usuario navega por las subcategorías de una categoría
-
     When el usuario visualiza la opción Categorías
     And presiona la opción Categorías
     Then se muestra el menú de Categorías
     When presiona la categoría "<Categoria>"
     And selecciona la subcategoría "<Subcategoria>"
-    Then se muestra el listado de productos de la subcategoría seleccionada
+    Then se muestra el titulo del listado de productos de la subcategoría "<Subcategoria>"
 
     Examples:
       | Categoria    | Subcategoria      |
