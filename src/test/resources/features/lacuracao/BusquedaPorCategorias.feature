@@ -20,14 +20,14 @@ Feature: Búsqueda de productos por categorías en La Curacao
   Scenario Outline: Usuario navega por las subcategorías de una categoría
     And presiona la opcion Categorias
     Then se muestra el menu de Categorias
-    When presiona la opcion "<Categoria>"
-    And selecciona la subcategoría "<Subcategoria>"
+    When se posiciona el cursor en la opcion "<Categoria>"
+    And selecciona la subcategoría "<Categoria>"-"<Subcategoria>"
     Then se muestra el titulo del listado de productos de la subcategoría "<Subcategoria>"
 
     Examples:
-      | Categoria    | Subcategoria      |
-      | Tecnología   | Laptops           |
-      | Tecnología   | Gaming            |
-      | Electrohogar | Electrodomésticos |
-      | Electrohogar | Licuadora         |
-      | Hogar        | Cocina            |
+      | Categoria       | Subcategoria      |
+      | Estilo de vida  | Laptops           |
+      | Tecnología      | Gaming            |
+      | Electrohogar    | Electrodomésticos |
+      | Electrohogar    | Licuadoras         |
+      | Hogar           | Cocina            |

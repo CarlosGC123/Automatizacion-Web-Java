@@ -1,5 +1,6 @@
 package stepdefinition;
 
+import interaction.HoverSobreElemento;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -42,11 +43,11 @@ public class BusquedaPorCategoriasDefinition {
         theActorInTheSpotlight().should(seeThat(ElementoEsVisible.EnElPage(LaCuracaoPage.TituloPorCategoria(categoria),20,3)));
     }
 
-    @And("selecciona la subcategoría {string}")
-    public void seleccionaLaSubcategoria(String subcategoria) {
+    @And("selecciona la subcategoría {string}-{string}")
+    public void seleccionaLaSubcategoria(String categoria, String subcategoria) {
         //UTILIZAR EL TARGET "OPCION_SUB_CATEGORIA_LAPTOPS"
         //UTILIZAR EL TARGET "SeleccionarOpcionPorSubCategoria"
-        theActorInTheSpotlight().attemptsTo(DarClick.enElElemento(LaCuracaoPage.SeleccionarOpcionPorSubCategoria(subcategoria)));
+        theActorInTheSpotlight().attemptsTo(DarClick.enElElemento(LaCuracaoPage.SeleccionarOpcionPorSubCategoria(categoria,subcategoria)));
 
     }
 
@@ -54,4 +55,15 @@ public class BusquedaPorCategoriasDefinition {
     public void seMuestraElTituloDelListadoDeProductosDeLaSubcategoria(String subcategoria) {
         theActorInTheSpotlight().should(seeThat(ElementoEsVisible.EnElPage(LaCuracaoPage.TituloPorCategoria(subcategoria),20,3)));
     }
+
+    @When("se posiciona el cursor en la opcion {string}")
+    public void sePosicionaElCursorEnLaOpcion(String categoria) {
+        theActorInTheSpotlight().attemptsTo(
+                HoverSobreElemento.sobre(
+                        LaCuracaoPage
+                                .SeleccionarOpcionPorCategoria(categoria)
+                )
+        );
+    }
+
 }

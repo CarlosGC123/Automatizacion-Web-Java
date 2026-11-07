@@ -1,8 +1,11 @@
 package task.clicks;
 
+import interaction.ScrollElementoCentro;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Task;
 import net.serenitybdd.screenplay.actions.Click;
+import net.serenitybdd.screenplay.actions.Scroll;
+import net.serenitybdd.screenplay.actions.ScrollTo;
 import net.serenitybdd.screenplay.targets.Target;
 import questions.ElementoEsClickable;
 import questions.ElementoEsVisible;
@@ -38,6 +41,9 @@ public class DarClick implements Task {
         try {
             actor.should(seeThat(ElementoEsVisible.EnElPage(target,20,3)));
             actor.should(seeThat(ElementoEsClickable.EnElPage(target,20,3)));
+            actor.attemptsTo(
+                    ScrollElementoCentro.hacia(target)
+            );
             actor.attemptsTo(Click.on(target));
             FormatoConsola.exito("Se dio click al elemento: " + target.getName());
         }
