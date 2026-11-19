@@ -54,7 +54,8 @@ jobs:
           mvn clean verify
           -Denvironment=$TARGET_ENV
           -Dcucumber.filter.tags="$CUCUMBER_TAGS"
-          -Dwebdriver.autodownload=true
+          -Dwebdriver.autodownload=false
+          -Dwebdriver.chrome.driver=/usr/local/bin/chromedriver
           -Dheadless.mode=true
 
       - name: Subir reporte de Serenity BDD
