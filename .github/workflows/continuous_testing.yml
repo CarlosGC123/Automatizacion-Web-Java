@@ -28,7 +28,7 @@ jobs:
         uses: browser-actions/setup-chrome@v1
 
       - name: Ejecutar pruebas con Serenity y Maven
-        run: mvn clean verify -Denvironment=lacuracao -Dheadless.mode=true
+        run: mvn clean verify -Denvironment=qa -Dwebdriver.autodownload=true -Dheadless.mode=true
 
       # Sube la carpeta target/site/serenity incluso si alguna prueba falla
       - name: Subir reporte de Serenity BDD
