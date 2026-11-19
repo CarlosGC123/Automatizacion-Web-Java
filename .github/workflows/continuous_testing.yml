@@ -45,17 +45,21 @@ jobs:
           chrome-version: stable
           install-chromedriver: true
 
+      - name: Configurar Google Chrome y ChromeDriver
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+          install-chromedriver: true
+
       - name: Ejecutar pruebas con Serenity y Maven
-        # Si se lanza manualmente toma el input; si fue por push/PR toma el valor por defecto ('qa' y '@Smoke')
         env:
-          TARGET_ENV: ${{ inputs.environment || 'qa' }}
-          CUCUMBER_TAGS: ${{ inputs.tags || '@Smoke' }}
+          TARGET_ENV: ${{ inputs.environment || 'lacuracao' }}
+          CUCUMBER_TAGS: ${{ inputs.tags || '@CATEGORIASLACURACAO' }}
         run: >
           mvn clean verify
           -Denvironment=$TARGET_ENV
           -Dcucumber.filter.tags="$CUCUMBER_TAGS"
-          -Dwebdriver.autodownload=false
-          -Dwebdriver.chrome.driver=/usr/local/bin/chromedriver
+          -Dwebdriver.chrome.driver=$(which chromedriver)
           -Dheadless.mode=true
           -Dexec.skip=true
 
