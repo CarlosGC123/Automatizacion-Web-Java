@@ -1,12 +1,28 @@
 name: Serenity Web Automation CI
 
 on:
+  # Ejecución automática al hacer push o PR (usará los valores por defecto)
   push:
     branches: [ "LibreriasBase" ]
   pull_request:
     branches: [ "LibreriasBase" ]
-  # Permite ejecutar las pruebas manualmente desde la pestaña "Actions" de GitHub
+
+  # Ejecución manual con formulario interactivo en GitHub
   workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Entorno de pruebas (serenity.conf)'
+        required: true
+        default: 'qa'
+        type: choice
+        options:
+          - lacuracao
+          - youtube
+      tags:
+        description: 'Tag de Cucumber a ejecutar (ej: @Smoke, @Login and not @Ignore)'
+        required: true
+        default: '@CATEGORIASLACURACAO'
+        type: string
 
 jobs:
   test:
@@ -23,18 +39,28 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      # Ubuntu ya incluye Google Chrome, este paso asegura que esté actualizado
-      - name: Configurar Google Chrome
+      - name: Configurar Google Chrome y ChromeDriver
         uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+          install-chromedriver: true
 
       - name: Ejecutar pruebas con Serenity y Maven
-        run: mvn clean verify -Denvironment=qa -Dwebdriver.autodownload=true -Dheadless.mode=true
+        # Si se lanza manualmente toma el input; si fue por push/PR toma el valor por defecto ('qa' y '@Smoke')
+        env:
+          TARGET_ENV: ${{ inputs.environment || 'qa' }}
+          CUCUMBER_TAGS: ${{ inputs.tags || '@Smoke' }}
+        run: >
+          mvn clean verify
+          -Denvironment=$TARGET_ENV
+          -Dcucumber.filter.tags="$CUCUMBER_TAGS"
+          -Dwebdriver.autodownload=true
+          -Dheadless.mode=true
 
-      # Sube la carpeta target/site/serenity incluso si alguna prueba falla
       - name: Subir reporte de Serenity BDD
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: serenity-report
+          name: serenity-report-${{ inputs.environment || 'qa' }}
           path: target/site/serenity
           retention-days: 7
