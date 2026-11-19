@@ -40,26 +40,32 @@ jobs:
           cache: maven
 
       - name: Configurar Google Chrome y ChromeDriver
+        id: setup-chrome
         uses: browser-actions/setup-chrome@v1
         with:
            chrome-version: stable
            install-chromedriver: true
 
       - name: Verificar binarios instalados
+        env:
+          CHROME_BINARY: ${{ steps.setup-chrome.outputs.chrome-path }}
+          CHROME_DRIVER: ${{ steps.setup-chrome.outputs.chromedriver-path }}
         run: |
-         which google-chrome
-         which chromedriver
+          "$CHROME_BINARY" --version
+          "$CHROME_DRIVER" --version
 
       - name: Ejecutar pruebas con Serenity y Maven
         env:
           TARGET_ENV: ${{ inputs.environment || 'lacuracao' }}
           CUCUMBER_TAGS: ${{ inputs.tags || '@CATEGORIASLACURACAO' }}
+          CHROME_HEADLESS_ARG: --headless=new
+          CHROME_BINARY: ${{ steps.setup-chrome.outputs.chrome-path }}
+          CHROME_DRIVER: ${{ steps.setup-chrome.outputs.chromedriver-path }}
         run: >
           mvn clean verify
           -Denvironment=$TARGET_ENV
           -Dcucumber.filter.tags="$CUCUMBER_TAGS"
-          -Dwebdriver.chrome.driver=$(which chromedriver)
-          -Dchrome.switches="--headless=new"
+          -Dwebdriver.chrome.driver="$CHROME_DRIVER"
           -Dexec.skip=true
 
       - name: Subir reporte de Serenity BDD
