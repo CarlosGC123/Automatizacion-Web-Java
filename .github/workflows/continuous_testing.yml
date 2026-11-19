@@ -60,7 +60,7 @@ jobs:
           -Denvironment=$TARGET_ENV
           -Dcucumber.filter.tags="$CUCUMBER_TAGS"
           -Dwebdriver.chrome.driver=$(which chromedriver)
-          -Dheadless.mode=true
+          -Dchrome.switches="--headless=new"
           -Dexec.skip=true
 
       - name: Subir reporte de Serenity BDD
