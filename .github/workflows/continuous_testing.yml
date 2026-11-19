@@ -57,6 +57,7 @@ jobs:
           -Dwebdriver.autodownload=false
           -Dwebdriver.chrome.driver=/usr/local/bin/chromedriver
           -Dheadless.mode=true
+          -Dexec.skip=true
 
       - name: Subir reporte de Serenity BDD
         if: always()
