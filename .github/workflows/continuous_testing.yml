@@ -42,14 +42,13 @@ jobs:
       - name: Configurar Google Chrome y ChromeDriver
         uses: browser-actions/setup-chrome@v1
         with:
-          chrome-version: stable
-          install-chromedriver: true
+           chrome-version: stable
+           install-chromedriver: true
 
-      - name: Configurar Google Chrome y ChromeDriver
-        uses: browser-actions/setup-chrome@v1
-        with:
-          chrome-version: stable
-          install-chromedriver: true
+      - name: Verificar binarios instalados
+        run: |
+         which google-chrome
+         which chromedriver
 
       - name: Ejecutar pruebas con Serenity y Maven
         env:
