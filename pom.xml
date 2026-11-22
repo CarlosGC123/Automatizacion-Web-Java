@@ -5,8 +5,8 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.example</groupId>
     <artifactId>Automatizacion-Web</artifactId>
-    <version>1.0-SNAPSHOT</version>
-    <name>Rpp-Web</name>
+    <version>Grupo-3</version>
+    <name>La-Curacao</name>
     <packaging>jar</packaging>
     <properties>
         <maven.compiler.source>17</maven.compiler.source>

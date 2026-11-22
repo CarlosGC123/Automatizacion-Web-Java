@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
         features = "src/test/resources/features",
         plugin = {"pretty", "json:target/cucumber/cucumber.json"},
         glue = "stepdefinition",
-        tags = "@LOGIN_MEJORADO",
+        tags = "@FILTRADO_PRODUCTOS",
         snippets = CucumberOptions.SnippetType.CAMELCASE
 )
 public class CucumberTestSuite {

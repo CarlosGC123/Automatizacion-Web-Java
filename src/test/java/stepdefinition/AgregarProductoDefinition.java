@@ -7,6 +7,7 @@ import page.LaCuracao.LaCuracaoPage;
 import questions.ElementoEsVisible;
 import task.EscribeTexto;
 import task.clicks.DarClick;
+import util.FormatoConsola;
 
 
 import static net.serenitybdd.screenplay.GivenWhenThen.seeThat;
@@ -16,9 +17,9 @@ public class AgregarProductoDefinition {
 
     @When("el usuario busca el producto {string}")
     public void usuarioBuscaUnProducto(String producto) {
-        System.out.println("Usuario busca el producto");
         //UTILIZAR EL TARGET "LaCuracaoPage.CAMPO_BUSQUEDA"
         theActorInTheSpotlight().attemptsTo(EscribeTexto.enElElemento(LaCuracaoPage.CAMPO_BUSQUEDA, producto));
+        FormatoConsola.exito("SE SELECCIONÓ EL PRODUCTO :" + producto );
     }
 
     @And("presiona el botón de buscar")
@@ -50,9 +51,13 @@ public class AgregarProductoDefinition {
 
     @Then("se muestra el mensaje de Tu producto ha sido añadido al carrito")
     public void validarMensajeParaAgregarCarrito() {
-        System.out.println("Se muestra mensaje de Login");
-        //UTILIZAR EL TARGET "LaCuracaoPage.MENSAJE_EXITO_PRODUCTO_AGREGADO"
+        try{
         theActorInTheSpotlight().should(
                 seeThat(ElementoEsVisible.EnElPage(LaCuracaoPage.MENSAJE_EXITO_PRODUCTO_AGREGADO, 20, 3)));
+        } catch (Exception e)
+        {
+            FormatoConsola.error("NO SE AGREGÓ EL PRODUCTO AL CARRITO");
+            throw new AssertionError("Mensaje de error: " + e);
+        }
     }
 }
