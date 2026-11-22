@@ -2,7 +2,7 @@ package stepdefinition;
 
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Then;
-import page.LaCuracaoPage;
+import page.LaCuracao.LaCuracaoPage;
 import questions.ElementoEsVisible;
 
 

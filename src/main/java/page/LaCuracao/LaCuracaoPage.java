@@ -1,4 +1,4 @@
-package page;
+package page.LaCuracao;
 
 import net.serenitybdd.screenplay.targets.Target;
 import net.thucydides.core.pages.PageObject;
