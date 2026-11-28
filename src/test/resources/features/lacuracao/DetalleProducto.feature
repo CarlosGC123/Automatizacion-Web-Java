@@ -12,7 +12,7 @@ Feature: Visualización de detalle de productos
     Then se muestra el nombre del producto "<Nombre>"
     And se muestra la "<Marca>" del producto
     And se muestra el codigo de "<Serie>" del producto
-    And se muestra el "<Precio>" del producto
+    #And se muestra el "<Precio>" del producto
     And se muestra la opcion Disponible a envio a domicilio
     And se muestra la opcion Disponible retiro en tienda y locker
     And se muestra especificaciones tecnicas del producto

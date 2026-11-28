@@ -2,8 +2,10 @@ package task;
 
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Task;
+import net.serenitybdd.screenplay.abilities.BrowseTheWeb;
 import net.serenitybdd.screenplay.actions.Enter;
 import net.serenitybdd.screenplay.targets.Target;
+import org.openqa.selenium.JavascriptExecutor;
 import questions.ElementoEsVisible;
 import util.FormatoConsola;
 
@@ -30,6 +32,15 @@ public class EscribeTexto implements Task {
     public <T extends Actor> void performAs(T actor){
 
         try {
+            /*
+            JavascriptExecutor js =
+                    (JavascriptExecutor) BrowseTheWeb.as(actor).getDriver();
+
+            js.executeScript(
+                    "var modal = document.getElementById('hs-web-interactives-top-anchor');" +
+                            "if(modal){ modal.remove(); }"
+            );
+             */
             actor.should(seeThat(ElementoEsVisible.EnElPage(target,5,3)));
             actor.attemptsTo(Enter.theValue(texto).into(target));
             FormatoConsola.exito("Se escribió el texto: '" + texto + "' en el elemento: " + target.getName());
