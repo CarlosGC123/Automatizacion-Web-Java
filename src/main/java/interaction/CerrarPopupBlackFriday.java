@@ -172,7 +172,8 @@ public class CerrarPopupBlackFriday implements Task {
         FormatoConsola.exito("Popup de Black Friday encontrado (" + popup.descripcionUbicacion() + ").");
 
         FormatoConsola.paso("Intentando cerrar el popup con el botón X.");
-        if (hacerClicEnBoton(navegador, popup.boton) && esperarCierre(navegador, porXpath, css)) {
+        hacerClicEnBoton(navegador, popup.boton);
+        if (esperarCierre(navegador, porXpath, css)) {
             FormatoConsola.exito("Cierre confirmado mediante el botón X.");
             return;
         }
@@ -199,6 +200,10 @@ public class CerrarPopupBlackFriday implements Task {
             FormatoConsola.info("Clic nativo ejecutado sobre el botón X.");
             return true;
         } catch (WebDriverException errorNativo) {
+            if (!estaVisible(boton)) {
+                FormatoConsola.info("El clic nativo lanzó un aviso, pero el botón X ya no está visible: el popup se cerró.");
+                return true;
+            }
             FormatoConsola.advertencia("Clic nativo no disponible (" + resumir(errorNativo)
                     + "); se intenta clic por JavaScript.");
         }
@@ -207,6 +212,10 @@ public class CerrarPopupBlackFriday implements Task {
             FormatoConsola.info("Clic por JavaScript ejecutado sobre el botón X.");
             return true;
         } catch (WebDriverException errorJs) {
+            if (!estaVisible(boton)) {
+                FormatoConsola.info("El clic por JavaScript lanzó un aviso, pero el botón X ya no está visible: el popup se cerró.");
+                return true;
+            }
             FormatoConsola.advertencia("Clic por JavaScript falló: " + resumir(errorJs));
             return false;
         }
