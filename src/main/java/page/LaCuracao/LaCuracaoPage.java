@@ -8,6 +8,8 @@ public class LaCuracaoPage extends PageObject {
 
     public static final Target BOTON_CERRAR_POPUP_BLACK_FRIDAY = Target.the("Boton para cerrar el popup de Black Friday")
             .located(By.xpath("//*[@id='interactive-close-button']"));
+    public static final Target BOTON_CERRAR_POPUP_BLACK_FRIDAY_CSS = Target.the("Boton para cerrar el popup de Black Friday (CSS para shadow DOM)")
+            .located(By.cssSelector("#interactive-close-button"));
 
     //AGREGAR PRODUCTO AL CARRITO DE COMPRAS
     public static final Target CAMPO_BUSQUEDA = Target.the("Campo para buscar productos en LaCuracao").located(By.xpath("//input[@placeholder='¿Qué estás buscando?' and @role='combobox']"));

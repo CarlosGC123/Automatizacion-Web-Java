@@ -1,31 +1,56 @@
 package interaction;
 
-import net.serenitybdd.core.pages.WebElementFacade;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Task;
 import net.serenitybdd.screenplay.abilities.BrowseTheWeb;
 import net.serenitybdd.screenplay.targets.Target;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.NoSuchFrameException;
 import org.openqa.selenium.Rectangle;
-import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 import page.LaCuracao.LaCuracaoPage;
 import util.FormatoConsola;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
+/**
+ * Cierra el popup de Black Friday (HubSpot). Busca el botón X con Selenium puro (sin las esperas
+ * de Serenity) en el documento principal, en sus shadow roots abiertos y en iframes anidados,
+ * incluidos los iframes que viven dentro de shadow roots.
+ */
 public class CerrarPopupBlackFriday implements Task {
 
-    private static final Duration INTERVALO_CONSULTA = Duration.ofMillis(200);
+    private static final Duration INTERVALO_CONSULTA = Duration.ofMillis(250);
     private static final Duration TIEMPO_CONFIRMAR_CIERRE = Duration.ofSeconds(3);
+    private static final int PROFUNDIDAD_MAXIMA_FRAMES = 4;
+
+    private static final String JS_BUSCAR_EN_SHADOW_DOM =
+            "var css = arguments[0]; var encontrados = [];"
+                    + "function recorrer(raiz) {"
+                    + "  var coincidencias = raiz.querySelectorAll(css);"
+                    + "  for (var i = 0; i < coincidencias.length; i++) { encontrados.push(coincidencias[i]); }"
+                    + "  var todos = raiz.querySelectorAll('*');"
+                    + "  for (var j = 0; j < todos.length; j++) {"
+                    + "    if (todos[j].shadowRoot) { recorrer(todos[j].shadowRoot); }"
+                    + "  }"
+                    + "}"
+                    + "recorrer(document); return encontrados;";
+
+    private static final String JS_CLIC_EN_PUNTO =
+            "var x = arguments[0], y = arguments[1];"
+                    + "var el = document.elementFromPoint(x, y); if (!el) { return null; }"
+                    + "['mousedown', 'mouseup', 'click'].forEach(function(tipo) {"
+                    + "  el.dispatchEvent(new MouseEvent(tipo, {bubbles: true, cancelable: true, view: window,"
+                    + "    clientX: x, clientY: y}));"
+                    + "});"
+                    + "return el.tagName + (el.id ? '#' + el.id : '');";
 
     private final Duration tiempoEspera;
 
@@ -43,179 +68,249 @@ public class CerrarPopupBlackFriday implements Task {
 
     @Override
     public <T extends Actor> void performAs(T actor) {
-        Target botonCerrar = LaCuracaoPage.BOTON_CERRAR_POPUP_BLACK_FRIDAY;
         WebDriver navegador = BrowseTheWeb.as(actor).getDriver();
-        FormatoConsola.info("Buscando el popup de Black Friday en la página y sus iframes.");
+        By porXpath = By.xpath(LaCuracaoPage.BOTON_CERRAR_POPUP_BLACK_FRIDAY.getCssOrXPathSelector());
+        String css = LaCuracaoPage.BOTON_CERRAR_POPUP_BLACK_FRIDAY_CSS.getCssOrXPathSelector();
 
-        PopupEncontrado popup;
-        if (tiempoEspera.isZero()) {
-            popup = buscarPopup(actor, navegador, botonCerrar);
+        try {
+            PopupEncontrado popup = localizarPopup(navegador, porXpath, css);
             if (popup == null) {
-                FormatoConsola.info("El popup no está visible; se continúa con el escenario.");
+                popup = esperarPopup(navegador, porXpath, css);
+            }
+            if (popup == null) {
                 return;
             }
-        } else {
-            FormatoConsola.info("Esperando hasta " + tiempoEspera.toSeconds()
-                    + " segundos para detectar el popup.");
-            try {
-                popup = new WebDriverWait(navegador, tiempoEspera)
-                        .pollingEvery(INTERVALO_CONSULTA)
-                        .until(driver -> buscarPopup(actor, navegador, botonCerrar));
-            } catch (org.openqa.selenium.TimeoutException popupNoPresente) {
-                FormatoConsola.advertencia("El popup no apareció durante la espera; se continúa con el escenario.");
-                return;
-            }
+            cerrarYVerificar(navegador, porXpath, css, popup);
+        } finally {
+            volverAlDocumentoPrincipal(navegador);
         }
-
-        String contexto = popup.framePrincipal == null ? "documento principal" : "iframe";
-        FormatoConsola.exito("Popup de Black Friday encontrado en el " + contexto + ".");
-        cerrarYVerificar(actor, navegador, botonCerrar, popup);
     }
 
-    private PopupEncontrado buscarPopup(Actor actor, WebDriver navegador, Target botonCerrar) {
-        navegador.switchTo().defaultContent();
-        List<WebElement> rutaFrames = new ArrayList<>();
-        WebElementFacade elementoCerrar = buscarEnDocumento(actor, navegador, botonCerrar, rutaFrames);
-        if (elementoCerrar == null) {
+    private PopupEncontrado esperarPopup(WebDriver navegador, By porXpath, String css) {
+        if (tiempoEspera.isZero()) {
+            FormatoConsola.info("El popup de Black Friday no está presente; se continúa con el escenario.");
             return null;
         }
 
-        WebElement framePrincipal = rutaFrames.isEmpty() ? null : rutaFrames.get(0);
-        return new PopupEncontrado(elementoCerrar, framePrincipal);
+        FormatoConsola.info("Esperando hasta " + tiempoEspera.toSeconds() + " segundos a que aparezca el popup.");
+        try {
+            return new WebDriverWait(navegador, tiempoEspera)
+                    .pollingEvery(INTERVALO_CONSULTA)
+                    .ignoring(WebDriverException.class)
+                    .until(driver -> localizarPopup(navegador, porXpath, css));
+        } catch (TimeoutException popupNoPresente) {
+            FormatoConsola.advertencia("El popup no apareció durante la espera; se continúa con el escenario.");
+            diagnosticar(navegador);
+            return null;
+        }
     }
 
-    private WebElementFacade buscarEnDocumento(Actor actor, WebDriver navegador, Target botonCerrar,
-                                                List<WebElement> rutaFrames) {
-        WebElementFacade elementoCerrar = botonCerrar.resolveFor(actor);
-        if (elementoCerrar.isCurrentlyVisible()) {
-            return elementoCerrar;
+    private PopupEncontrado localizarPopup(WebDriver navegador, By porXpath, String css) {
+        volverAlDocumentoPrincipal(navegador);
+        List<WebElement> rutaFrames = new ArrayList<>();
+        WebElement boton = buscarBoton(navegador, porXpath, css, rutaFrames, 0);
+        if (boton == null) {
+            volverAlDocumentoPrincipal(navegador);
+            return null;
+        }
+        return new PopupEncontrado(boton, rutaFrames.isEmpty() ? null : rutaFrames.get(0), rutaFrames.size());
+    }
+
+    private WebElement buscarBoton(WebDriver navegador, By porXpath, String css,
+                                   List<WebElement> rutaFrames, int profundidad) {
+        for (WebElement candidato : navegador.findElements(porXpath)) {
+            if (estaVisible(candidato)) {
+                return candidato;
+            }
+        }
+        for (WebElement candidato : buscarEnTodoElDom(navegador, css)) {
+            if (estaVisible(candidato)) {
+                return candidato;
+            }
         }
 
-        List<WebElement> frames = navegador.findElements(By.cssSelector("iframe, frame"));
-        for (WebElement frame : frames) {
+        if (profundidad >= PROFUNDIDAD_MAXIMA_FRAMES) {
+            return null;
+        }
+
+        for (WebElement frame : buscarEnTodoElDom(navegador, "iframe, frame")) {
             try {
                 navegador.switchTo().frame(frame);
-            } catch (NoSuchFrameException | StaleElementReferenceException frameCambiante) {
+            } catch (WebDriverException frameNoDisponible) {
                 continue;
             }
-
             rutaFrames.add(frame);
-            boolean popupEncontrado = false;
-            try {
-                WebElementFacade elementoEnFrame = buscarEnDocumento(actor, navegador, botonCerrar, rutaFrames);
-                if (elementoEnFrame != null) {
-                    popupEncontrado = true;
-                    return elementoEnFrame;
-                }
-            } finally {
-                if (!popupEncontrado) {
-                    rutaFrames.remove(rutaFrames.size() - 1);
-                    navegador.switchTo().parentFrame();
-                }
+            WebElement boton = buscarBoton(navegador, porXpath, css, rutaFrames, profundidad + 1);
+            if (boton != null) {
+                return boton;
             }
+            rutaFrames.remove(rutaFrames.size() - 1);
+            navegador.switchTo().parentFrame();
         }
         return null;
     }
 
-    private void cerrarYVerificar(Actor actor, WebDriver navegador, Target botonCerrar, PopupEncontrado popup) {
-        boolean clicEnBotonRealizado = false;
-        FormatoConsola.paso("Intentando cerrar el popup con el botón X.");
+    @SuppressWarnings("unchecked")
+    private List<WebElement> buscarEnTodoElDom(WebDriver navegador, String css) {
         try {
-            popup.botonCerrar.click();
-            clicEnBotonRealizado = true;
+            Object resultado = ((JavascriptExecutor) navegador).executeScript(JS_BUSCAR_EN_SHADOW_DOM, css);
+            return resultado instanceof List ? (List<WebElement>) resultado : Collections.emptyList();
         } catch (WebDriverException error) {
-            FormatoConsola.advertencia("No se pudo completar el clic en X: " + error.getMessage());
+            return Collections.emptyList();
         }
+    }
 
-        if (clicEnBotonRealizado && esperarCierre(actor, navegador, botonCerrar)) {
-            FormatoConsola.exito("Cierre del popup confirmado mediante el botón X.");
+    private boolean estaVisible(WebElement elemento) {
+        try {
+            return elemento.isDisplayed();
+        } catch (WebDriverException elementoCambiante) {
+            return false;
+        }
+    }
+
+    private void cerrarYVerificar(WebDriver navegador, By porXpath, String css, PopupEncontrado popup) {
+        FormatoConsola.exito("Popup de Black Friday encontrado (" + popup.descripcionUbicacion() + ").");
+
+        FormatoConsola.paso("Intentando cerrar el popup con el botón X.");
+        if (hacerClicEnBoton(navegador, popup.boton) && esperarCierre(navegador, porXpath, css)) {
+            FormatoConsola.exito("Cierre confirmado mediante el botón X.");
             return;
         }
 
-        FormatoConsola.advertencia("El botón X no cerró el popup; se intentará hacer clic fuera de la caja.");
+        FormatoConsola.advertencia("El botón X no cerró el popup; se intentará un clic fuera de la caja.");
         try {
             hacerClicFueraDelPopup(navegador, popup.framePrincipal);
         } catch (WebDriverException error) {
             FormatoConsola.error("Falló el clic fuera del popup: " + error.getMessage());
-            throw error;
         }
 
-        if (esperarCierre(actor, navegador, botonCerrar)) {
-            FormatoConsola.exito("Cierre del popup confirmado mediante el clic fuera de la caja.");
+        if (esperarCierre(navegador, porXpath, css)) {
+            FormatoConsola.exito("Cierre confirmado mediante el clic fuera de la caja.");
             return;
         }
 
-        FormatoConsola.error("El popup continúa visible después de intentar ambos mecanismos de cierre.");
+        FormatoConsola.error("El popup continúa visible tras intentar el botón X y el clic exterior.");
         throw new AssertionError("No se pudo cerrar el popup de Black Friday con el botón X ni con el clic exterior.");
     }
 
-    private boolean esperarCierre(Actor actor, WebDriver navegador, Target botonCerrar) {
+    private boolean hacerClicEnBoton(WebDriver navegador, WebElement boton) {
+        try {
+            boton.click();
+            FormatoConsola.info("Clic nativo ejecutado sobre el botón X.");
+            return true;
+        } catch (WebDriverException errorNativo) {
+            FormatoConsola.advertencia("Clic nativo no disponible (" + resumir(errorNativo)
+                    + "); se intenta clic por JavaScript.");
+        }
+        try {
+            ((JavascriptExecutor) navegador).executeScript("arguments[0].click();", boton);
+            FormatoConsola.info("Clic por JavaScript ejecutado sobre el botón X.");
+            return true;
+        } catch (WebDriverException errorJs) {
+            FormatoConsola.advertencia("Clic por JavaScript falló: " + resumir(errorJs));
+            return false;
+        }
+    }
+
+    private boolean esperarCierre(WebDriver navegador, By porXpath, String css) {
         FormatoConsola.info("Verificando que el popup haya desaparecido.");
         try {
             new WebDriverWait(navegador, TIEMPO_CONFIRMAR_CIERRE)
                     .pollingEvery(INTERVALO_CONSULTA)
-                    .until(driver -> buscarPopup(actor, navegador, botonCerrar) == null);
+                    .ignoring(WebDriverException.class)
+                    .until(driver -> localizarPopup(navegador, porXpath, css) == null);
             return true;
-        } catch (org.openqa.selenium.TimeoutException cierreNoConfirmado) {
+        } catch (TimeoutException cierreNoConfirmado) {
             return false;
         }
     }
 
     private void hacerClicFueraDelPopup(WebDriver navegador, WebElement framePrincipal) {
-        navegador.switchTo().defaultContent();
+        volverAlDocumentoPrincipal(navegador);
         JavascriptExecutor javascript = (JavascriptExecutor) navegador;
-        int anchoViewport = ((Number) javascript.executeScript("return window.innerWidth;")).intValue();
-        int altoViewport = ((Number) javascript.executeScript("return window.innerHeight;")).intValue();
+        int ancho = ((Number) javascript.executeScript("return window.innerWidth;")).intValue();
+        int alto = ((Number) javascript.executeScript("return window.innerHeight;")).intValue();
 
         int x = 5;
         int y = 5;
         if (framePrincipal != null) {
-            Rectangle rectangulo = framePrincipal.getRect();
-            if (rectangulo.getX() > 8) {
-                x = rectangulo.getX() - 4;
-                y = limitar(rectangulo.getY() + rectangulo.getHeight() / 2, altoViewport);
-            } else if (rectangulo.getX() + rectangulo.getWidth() < anchoViewport - 8) {
-                x = rectangulo.getX() + rectangulo.getWidth() + 4;
-                y = limitar(rectangulo.getY() + rectangulo.getHeight() / 2, altoViewport);
-            } else if (rectangulo.getY() > 8) {
-                x = limitar(rectangulo.getX() + rectangulo.getWidth() / 2, anchoViewport);
-                y = rectangulo.getY() - 4;
-            } else if (rectangulo.getY() + rectangulo.getHeight() < altoViewport - 8) {
-                x = limitar(rectangulo.getX() + rectangulo.getWidth() / 2, anchoViewport);
-                y = rectangulo.getY() + rectangulo.getHeight() + 4;
+            try {
+                Rectangle caja = framePrincipal.getRect();
+                if (caja.getX() > 10) {
+                    x = caja.getX() / 2;
+                    y = limitar(caja.getY() + caja.getHeight() / 2, alto);
+                } else if (caja.getX() + caja.getWidth() < ancho - 10) {
+                    x = (caja.getX() + caja.getWidth() + ancho) / 2;
+                    y = limitar(caja.getY() + caja.getHeight() / 2, alto);
+                } else if (caja.getY() > 10) {
+                    x = limitar(caja.getX() + caja.getWidth() / 2, ancho);
+                    y = caja.getY() / 2;
+                } else if (caja.getY() + caja.getHeight() < alto - 10) {
+                    x = limitar(caja.getX() + caja.getWidth() / 2, ancho);
+                    y = (caja.getY() + caja.getHeight() + alto) / 2;
+                }
+            } catch (WebDriverException frameCambiante) {
+                FormatoConsola.advertencia("No se pudo medir el iframe; se usa la esquina superior izquierda.");
             }
         }
 
-        WebElement superficie = (WebElement) javascript.executeScript(
-                "return document.elementFromPoint(arguments[0], arguments[1]);", x, y);
-        if (superficie == null) {
-            FormatoConsola.error("No se encontró una superficie para hacer clic fuera del popup.");
-            throw new IllegalStateException("No se encontró una superficie fuera del popup.");
-        }
-
-        List<?> limites = (List<?>) javascript.executeScript(
-                "var r = arguments[0].getBoundingClientRect(); return [r.left, r.top, r.width, r.height];",
-                superficie);
-        double centroX = ((Number) limites.get(0)).doubleValue() + ((Number) limites.get(2)).doubleValue() / 2;
-        double centroY = ((Number) limites.get(1)).doubleValue() + ((Number) limites.get(3)).doubleValue() / 2;
-        int offsetX = (int) Math.round(x - centroX);
-        int offsetY = (int) Math.round(y - centroY);
-
         FormatoConsola.paso("Haciendo clic fuera de la caja del popup en (" + x + ", " + y + ").");
-        new Actions(navegador).moveToElement(superficie, offsetX, offsetY).click().perform();
+        Object objetivo = javascript.executeScript(JS_CLIC_EN_PUNTO, x, y);
+        FormatoConsola.info("Elemento que recibió el clic exterior: " + objetivo);
     }
 
     private int limitar(int coordenada, int limite) {
         return Math.max(2, Math.min(coordenada, limite - 2));
     }
 
-    private static class PopupEncontrado {
-        private final WebElementFacade botonCerrar;
-        private final WebElement framePrincipal;
+    private void diagnosticar(WebDriver navegador) {
+        try {
+            volverAlDocumentoPrincipal(navegador);
+            List<WebElement> frames = buscarEnTodoElDom(navegador, "iframe, frame");
+            FormatoConsola.info("Diagnóstico → URL: " + navegador.getCurrentUrl() + " | iframes detectados: " + frames.size());
+            for (WebElement frame : frames) {
+                FormatoConsola.info("Diagnóstico → iframe id='" + frame.getAttribute("id") + "' class='"
+                        + frame.getAttribute("class") + "' visible=" + estaVisible(frame)
+                        + " src='" + resumir(frame.getAttribute("src")) + "'");
+            }
+        } catch (WebDriverException error) {
+            FormatoConsola.advertencia("No se pudo generar el diagnóstico: " + resumir(error));
+        }
+    }
 
-        private PopupEncontrado(WebElementFacade botonCerrar, WebElement framePrincipal) {
-            this.botonCerrar = botonCerrar;
+    private void volverAlDocumentoPrincipal(WebDriver navegador) {
+        try {
+            navegador.switchTo().defaultContent();
+        } catch (WebDriverException ignorada) {
+            // si el navegador no responde, el siguiente paso reportará el error real
+        }
+    }
+
+    private String resumir(Throwable error) {
+        return resumir(error.getMessage());
+    }
+
+    private String resumir(String texto) {
+        if (texto == null) {
+            return "";
+        }
+        String linea = texto.split("\\R", 2)[0];
+        return linea.length() > 120 ? linea.substring(0, 120) + "..." : linea;
+    }
+
+    private static class PopupEncontrado {
+        private final WebElement boton;
+        private final WebElement framePrincipal;
+        private final int nivelesDeFrame;
+
+        private PopupEncontrado(WebElement boton, WebElement framePrincipal, int nivelesDeFrame) {
+            this.boton = boton;
             this.framePrincipal = framePrincipal;
+            this.nivelesDeFrame = nivelesDeFrame;
+        }
+
+        private String descripcionUbicacion() {
+            return nivelesDeFrame == 0 ? "documento principal" : "iframe, nivel " + nivelesDeFrame;
         }
     }
 }
