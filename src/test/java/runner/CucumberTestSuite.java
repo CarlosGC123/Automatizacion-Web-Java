@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @CucumberOptions(
         features = "src/test/resources/features",
         plugin = {"pretty", "json:target/cucumber/cucumber.json"},
-        glue = "stepdefinition",
+        glue = {"stepdefinition", "hooks"},
         tags = "@FILTRADO_PRODUCTOS",
         snippets = CucumberOptions.SnippetType.CAMELCASE
 )
@@ -46,4 +46,3 @@ public class CucumberTestSuite {
         FormatoConsola.pieTablaClave();
     }
 }
-

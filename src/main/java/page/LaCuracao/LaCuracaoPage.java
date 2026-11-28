@@ -5,6 +5,10 @@ import net.thucydides.core.pages.PageObject;
 import org.openqa.selenium.By;
 
 public class LaCuracaoPage extends PageObject {
+
+    public static final Target BOTON_CERRAR_POPUP_BLACK_FRIDAY = Target.the("Boton para cerrar el popup de Black Friday")
+            .located(By.xpath("//*[@id='interactive-close-button']"));
+
     //AGREGAR PRODUCTO AL CARRITO DE COMPRAS
     public static final Target CAMPO_BUSQUEDA = Target.the("Campo para buscar productos en LaCuracao").located(By.xpath("//input[@placeholder='¿Qué estás buscando?' and @role='combobox']"));
     public static final Target BOTON_BUSCAR = Target.the("Boton para buscar productos").located(By.xpath("//button[@title='Buscar']"));

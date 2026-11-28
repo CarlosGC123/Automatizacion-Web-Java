@@ -1,0 +1,7 @@
+# Cierre opcional del popup de Black Friday
+
+- Se agregó `LaCuracaoPage.BOTON_CERRAR_POPUP_BLACK_FRIDAY` con el XPath `//*[@id='interactive-close-button']`.
+- `interaction.CerrarPopupBlackFriday` cierra el botón únicamente cuando está visible; si el popup no aparece, el flujo continúa sin cambios.
+- `hooks.PopupBlackFridayHook` ahora está en `src/main/java`, junto con las demás capas del framework. El hook omite el primer step del escenario, donde se carga la página y se inicia el navegador.
+- Antes del segundo step espera hasta 5 segundos (con consultas cada 200 ms) para detectar el popup, cubriendo su aparición aleatoria a los 2-4 segundos. La espera agotada se considera normal porque el popup es opcional; en los steps siguientes se realiza una comprobación inmediata.
+- Se mantiene `hooks` en el `glue` del runner para que Cucumber descubra el hook.
