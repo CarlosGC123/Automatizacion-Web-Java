@@ -134,6 +134,10 @@ public class CerrarPopupBlackFriday implements Task {
         }
 
         for (WebElement frame : buscarEnTodoElDom(navegador, "iframe, frame")) {
+            // isDisplayed no evalúa el contenedor padre: un iframe oculto conserva su botón "visible" por dentro
+            if (!estaVisible(frame)) {
+                continue;
+            }
             try {
                 navegador.switchTo().frame(frame);
             } catch (WebDriverException frameNoDisponible) {
