@@ -1,0 +1,71 @@
+name: Serenity Web Automation CI
+
+on:
+  # Ejecución automática al hacer push o PR (usará los valores por defecto)
+  push:
+    branches: [ "LibreriasBase" ]
+  pull_request:
+    branches: [ "LibreriasBase" ]
+
+  # Ejecución manual con formulario interactivo en GitHub
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Entorno de pruebas (serenity.conf)'
+        required: true
+        default: 'qa'
+        type: choice
+        options:
+          - lacuracao
+          - youtube
+      tags:
+        description: 'Tag de Cucumber a ejecutar (ej: @Smoke, @Login and not @Ignore)'
+        required: true
+        default: '@CATEGORIASLACURACAO'
+        type: string
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Configurar Google Chrome y ChromeDriver
+        uses: browser-actions/setup-chrome@v1
+        with:
+           chrome-version: stable
+           install-chromedriver: true
+
+      - name: Verificar binarios instalados
+        run: |
+         which google-chrome
+         which chromedriver
+
+      - name: Ejecutar pruebas con Serenity y Maven
+        env:
+          TARGET_ENV: ${{ inputs.environment || 'lacuracao' }}
+          CUCUMBER_TAGS: ${{ inputs.tags || '@CATEGORIASLACURACAO' }}
+        run: >
+          mvn clean verify
+          -Denvironment=$TARGET_ENV
+          -Dcucumber.filter.tags="$CUCUMBER_TAGS"
+          -Dwebdriver.chrome.driver=$(which chromedriver)
+          -Dchrome.switches="--headless=new"
+          -Dexec.skip=true
+
+      - name: Subir reporte de Serenity BDD
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: serenity-report-${{ inputs.environment || 'qa' }}
+          path: target/site/serenity
+          retention-days: 7
