@@ -3,10 +3,12 @@ package task.clicks;
 import interaction.ScrollElementoCentro;
 import net.serenitybdd.screenplay.Actor;
 import net.serenitybdd.screenplay.Task;
+import net.serenitybdd.screenplay.abilities.BrowseTheWeb;
 import net.serenitybdd.screenplay.actions.Click;
 import net.serenitybdd.screenplay.actions.Scroll;
 import net.serenitybdd.screenplay.actions.ScrollTo;
 import net.serenitybdd.screenplay.targets.Target;
+import org.openqa.selenium.JavascriptExecutor;
 import questions.ElementoEsClickable;
 import questions.ElementoEsVisible;
 import util.FormatoConsola;
@@ -39,6 +41,15 @@ public class DarClick implements Task {
     public <T extends Actor> void performAs(T actor){
 
         try {
+            /*
+            JavascriptExecutor js =
+                    (JavascriptExecutor) BrowseTheWeb.as(actor).getDriver();
+
+            js.executeScript(
+                    "var modal = document.getElementById('hs-web-interactives-top-anchor');" +
+                            "if(modal){ modal.remove(); }"
+            );
+            */
             actor.should(seeThat(ElementoEsVisible.EnElPage(target,20,3)));
             actor.should(seeThat(ElementoEsClickable.EnElPage(target,20,3)));
             actor.attemptsTo(

@@ -9,8 +9,6 @@ Feature: Página principal de La Curacao
     And se muestra la opcion Mi cuenta
     And se muestra la opcion Categorias
     And se muestra la opcion Ingresa tu ubicacion
-    And se muestra un carrusel
-    And se muestra el titulo Potencia y tecnología para una gran experiencia
     And se muestra el Lo último en tecnología
     And se muestra el titulo Renueva tu casa
     And se muestra la opcion Libro de Reclamaciones

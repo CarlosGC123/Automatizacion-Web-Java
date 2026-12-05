@@ -1,10 +1,16 @@
-package page;
+package page.LaCuracao;
 
 import net.serenitybdd.screenplay.targets.Target;
 import net.thucydides.core.pages.PageObject;
 import org.openqa.selenium.By;
 
 public class LaCuracaoPage extends PageObject {
+
+    public static final Target BOTON_CERRAR_POPUP_BLACK_FRIDAY = Target.the("Boton para cerrar el popup de Black Friday")
+            .locatedBy("//*[@id='interactive-close-button']");
+    public static final Target BOTON_CERRAR_POPUP_BLACK_FRIDAY_CSS = Target.the("Boton para cerrar el popup de Black Friday (CSS para shadow DOM)")
+            .locatedBy("#interactive-close-button");
+
     //AGREGAR PRODUCTO AL CARRITO DE COMPRAS
     public static final Target CAMPO_BUSQUEDA = Target.the("Campo para buscar productos en LaCuracao").located(By.xpath("//input[@placeholder='¿Qué estás buscando?' and @role='combobox']"));
     public static final Target BOTON_BUSCAR = Target.the("Boton para buscar productos").located(By.xpath("//button[@title='Buscar']"));
@@ -67,6 +73,27 @@ public class LaCuracaoPage extends PageObject {
         return Target.the("Seire del producto "+ serie)
                 .located(By.xpath("//div[@class='product attribute sku ']//div[normalize-space()='"+serie+"']"));
     }
+
+    public static Target PrecioPorProducto(String precio){
+        return Target.the("Precio por producto "+ precio)
+                .located(By.xpath("//div[@class='product-info-main']//div[@class='product-info-price']//span[@class='special-price']//span[@class='price' and contains(text(), '"+precio+"')]"));
+    }
+
+    public static final Target OPCION_DISPONIBLE_ENVIO_A_DOMICILIO = Target.the("Opcion disponible de Envio a domicilio").located(By.xpath("//div[@class='delivery-modal-trigger-container']//span[@class='label' and contains(text(),'Disponible envio a domicilio')]"));
+    public static final Target OPCION_DISPONIBLE_RETIRO_TIENDA_LOCKERS = Target.the("Opcion disponible retiro tienda lockers").located(By.xpath("//div[@class='storepickup-modal-trigger-container']//span[@class='label' and contains(text(),'Disponible retiro en tienda y lockers')]"));
+    public static final Target OPCION_ESPECIFICACIONES = Target.the("Opcion de Especificaciones").located(By.xpath("//a[@class='data switch' and contains(text(),'Especificaciones')]"));
+
+    //Pagina principal
+    public static final Target LOGO_CURACAO = Target.the("Logo de La Curacao").located(By.xpath("//div[@class='header-middle-left ']//img[@title='Lacuracao']"));
+    public static final Target OPCION_SIGUE_TU_PEDIDO = Target.the("").located(By.xpath("//span[@class='text' and text()='Sigue tu pedido']"));
+    public static final Target OPCION_MI_CUENTA = Target.the("").located(By.xpath("//a[@class='link-account mobile-hide']//span[text()='Mi cuenta']"));
+    public static final Target OPCION_CATEGORIAS = Target.the("").located(By.xpath("//div[@class='header-middle-left ']//span[text()='Categorías']"));
+    public static final Target OPCION_INGRESA_TU_UBICACION = Target.the("").located(By.xpath("//span[@class='dcap-location__text']"));
+    public static final Target SECCION_LO_ULTIMO_TECNOLOGIA = Target.the("").located(By.xpath("//div[@class='block-title']//span[contains(text(),'Lo último en ')]"));
+    public static final Target SECCION_RENUEVA_TU_CASA = Target.the("").located(By.xpath("//div[@class='block-title']//span[contains(text(),'Renueva tu ')]"));
+    public static final Target CAMPO_LIBRO_DE_RECLAMACIONES = Target.the("").located(By.xpath("//div[@class='column-container toggle-content']//span[text()='Libro de Reclamaciones']"));
+    public static final Target CAMPO_RAZON_SOCIAL = Target.the("").located(By.xpath("//div[@class='footer-ruc']//span[text()='Razón Social: CONECTA RETAIL S.A | RUC: 20141189850']"));
+
 
 
 

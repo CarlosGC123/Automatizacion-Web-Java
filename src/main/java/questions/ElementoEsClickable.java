@@ -22,7 +22,6 @@ public class ElementoEsClickable implements Question<Boolean> {
 
     public static ElementoEsClickable EnElPage(Target target, int reintentosMax, long tiempoEspera) {
         return new ElementoEsClickable(target, reintentosMax, tiempoEspera);
-
     }
 
     @Override

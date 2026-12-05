@@ -13,5 +13,3 @@ Feature: Demo
     Examples:
       | Video |
       | ISTQB |
-
-

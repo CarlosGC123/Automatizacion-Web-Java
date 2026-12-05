@@ -54,12 +54,12 @@ jobs:
         env:
           TARGET_ENV: ${{ inputs.environment || 'lacuracao' }}
           CUCUMBER_TAGS: ${{ inputs.tags || '@CATEGORIASLACURACAO' }}
+          CHROME_HEADLESS_ARG: --headless=new
         run: >
           mvn clean verify
           -Denvironment=$TARGET_ENV
           -Dcucumber.filter.tags="$CUCUMBER_TAGS"
           -Dwebdriver.chrome.driver=$(which chromedriver)
-          -Dchrome.switches="--headless=new"
           -Dexec.skip=true
 
       - name: Subir reporte de Serenity BDD
