@@ -49,11 +49,11 @@ public class CargarPaginaPrincipal implements Task {
                 FormatoConsola.paso("Abriendo la URL: " + url + " (intento " + intento + ")");
             } catch (TimeoutException te) {
                 System.out.println("Timeout al cargar la URL (intento " + intento + "), verificando elemento...");
-            } } catch (Exception e) {
+            } catch (Exception e) {
                 e.printStackTrace();
                 FormatoConsola.error("Error al abrir la URL en el intento " + intento + ": " + e.getMessage());
                 throw new AssertionError("Error al abrir la URL: " + e.getMessage(), e);
-}
+            }
 
             try {
                 if (ElementoEsVisible.EnElPage(target1, 20, 2).answeredBy(actor)) {
