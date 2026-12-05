@@ -16,7 +16,8 @@ import static net.serenitybdd.screenplay.actors.OnStage.theActorInTheSpotlight;
 public class AgregarProductoDefinition {
 
     @When("el usuario busca el producto {string}")
-    public void usuarioBuscaUnProducto(String producto) {
+    public void usuarioBuscaUnProducto(String producto) throws InterruptedException {
+        //Thread.sleep(3000000);
         //UTILIZAR EL TARGET "LaCuracaoPage.CAMPO_BUSQUEDA"
         theActorInTheSpotlight().attemptsTo(EscribeTexto.enElElemento(LaCuracaoPage.CAMPO_BUSQUEDA, producto));
         FormatoConsola.exito("SE SELECCIONÓ EL PRODUCTO :" + producto );
